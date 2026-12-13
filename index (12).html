@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>英文法４択クイズ 第２弾（書き換え・語法・誤文訂正）</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --secondary: #e2e8f0;
+      --secondary-hover: #cbd5e1;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --error-bg: #fee2e2;
+      --error-text: #991b1b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 12px;
+    }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    h1 { font-size: 20px; margin: 0 0 8px 0; line-height: 1.3; }
+    h2 { font-size: 18px; margin: 12px 0 10px 0; line-height: 1.45; }
+    .sub-info { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .status-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; background: #f1f5f9; padding: 8px 12px; border-radius: 8px;
+      font-size: 13px; margin-bottom: 14px;
+    }
+    label { display: block; font-weight: 600; margin: 10px 0 6px 0; font-size: 14px; }
+    select, input[type="text"] {
+      width: 100%; padding: 10px 12px; font-size: 15px;
+      border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: var(--text);
+    }
+    button {
+      width: 100%; padding: 12px 14px; font-size: 16px; font-weight: 600;
+      border: none; border-radius: 8px; cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-secondary { background: var(--secondary); color: var(--text); }
+    .btn-secondary:hover { background: var(--secondary-hover); }
+    .btn-choice {
+      background: #f8fafc; color: var(--text); border: 1.5px solid #cbd5e1;
+      text-align: left; margin-bottom: 8px; font-size: 15px; padding: 11px 14px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .btn-choice:hover { background: #eff6ff; border-color: var(--primary); }
+    .btn-choice.selected {
+      background: #dbeafe; border-color: #2563eb; color: #1e3a8a;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    }
+    .choice-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 26px; height: 26px; border-radius: 6px;
+      background: #e2e8f0; color: #334155; font-size: 13px; font-weight: 700;
+    }
+    .btn-choice.selected .choice-num {
+      background: #2563eb; color: #ffffff;
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .btn-small { width: auto; padding: 6px 10px; font-size: 12px; border-radius: 6px; }
+    .question-box {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+      padding: 14px 16px; margin: 10px 0 14px 0; font-size: 17px; font-weight: 600;
+      line-height: 1.65;
+    }
+    .question-box .orig-line {
+      color: #475569; font-weight: 500; font-size: 15px; margin-bottom: 6px;
+      padding-bottom: 6px; border-bottom: 1px dashed #cbd5e1;
+    }
+    .blank-tag {
+      display: inline-block; background: #e0f2fe; color: #0369a1;
+      padding: 0 8px; border-radius: 5px; border: 1px solid #bae6fd; font-weight: 700;
+    }
+    .slot-section {
+      margin-bottom: 14px; padding: 10px 12px; border: 1px solid #e2e8f0;
+      border-radius: 10px; background: #ffffff;
+    }
+    .slot-title {
+      font-size: 14px; font-weight: 700; color: #1e40af; margin-bottom: 8px;
+    }
+    .choice-header { font-size: 14px; color: var(--muted); margin: 12px 0 8px 0; }
+    .alert-error { background: var(--error-bg); color: var(--error-text); padding: 12px 14px; border-radius: 8px; font-weight: 600; margin: 10px 0; }
+    .alert-success { background: var(--success-bg); color: var(--success-text); padding: 12px 14px; border-radius: 8px; font-weight: 600; margin: 10px 0; }
+    .alert-info { background: #e0f2fe; color: #075985; padding: 10px 12px; border-radius: 8px; font-size: 14px; margin: 10px 0; }
+    .exp-box {
+      background: #f8fafc; border-left: 4px solid #3b82f6; padding: 10px 12px;
+      border-radius: 6px; font-size: 14px; color: #1e293b; margin: 10px 0 14px 0;
+      white-space: pre-wrap;
+    }
+    .set-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: #dbeafe; color: #1e40af; font-weight: 600; }
+    .cat-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: #fef3c7; color: #92400e; font-weight: 600; margin-left: 4px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>英文法４択クイズ 第２弾（全15セット・各20題）</h1>
+    <div class="sub-info">①書き換え（第1〜5セット）→ ②語法（第6〜10セット）→ ③誤文訂正（第11〜15セット）<br>利用期限：2027年2月25日／深夜0時〜朝6時は利用停止</div>
+    <div id="app"></div>
+  </div>
+
+  <script src="grammar_data.js"></script>
+  <script>
+    // ==== 設定（GASのWebアプリURL：第1弾と同じ保存先） ====
+    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwc47S1e7Xfka0FzLruwLsjDCXMAVATeqp9w5tf4Ho1upyqILk5PTV1HEWl3h6sRvCH/exec";
+    const SET_SIZE = 20;
+    const TOTAL_SETS = Math.floor(GRAMMAR_DATA.length / SET_SIZE); // 15セット (300題)
+    const STORAGE_KEY_ROOT = "grammar_4taku_part2_v1";
+
+    function getJSTNow() {
+      const now = new Date();
+      const jstStr = now.toLocaleString("en-US", { timeZone: "Asia/Tokyo" });
+      return new Date(jstStr);
+    }
+
+    function checkAccessAllowed() {
+      const jst = getJSTNow();
+      const hour = jst.getHours();
+      if (hour >= 0 && hour < 6) {
+        return { ok: false, message: "本アプリは深夜0時～朝6時まで利用できません。" };
+      }
+      const exp = new Date(2027, 1, 26, 0, 0, 0);
+      if (jst >= exp) {
+        return { ok: false, message: "本アプリの利用期限は2027年2月25日までです。" };
+      }
+      return { ok: true };
+    }
+
+    function createEmptySetProgress(setIndex) {
+      const start = setIndex * SET_SIZE;
+      const items = GRAMMAR_DATA.slice(start, start + SET_SIZE);
+      return {
+        setIndex: setIndex,
+        remainingIds: items.map(x => x.id),
+        completedIds: [],
+        phase: "start",
+        totalElapsed: 0,
+        history: [],
+        completedCount: 0
+      };
+    }
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_ROOT);
+        if (!raw) return { currentSetIndex: 0, userName: "", sets: {} };
+        const parsed = JSON.parse(raw);
+        return {
+          currentSetIndex: typeof parsed.currentSetIndex === "number" ? parsed.currentSetIndex : 0,
+          userName: parsed.userName || "",
+          sets: parsed.sets || {}
+        };
+      } catch (e) {
+        return { currentSetIndex: 0, userName: "", sets: {} };
+      }
+    }
+
+    let store = loadStore();
+    if (!store.sets[store.currentSetIndex]) {
+      store.sets[store.currentSetIndex] = createEmptySetProgress(store.currentSetIndex);
+    }
+
+    let currentQuestion = null;
+    let qStartTime = Date.now();
+    let segmentStartTime = Date.now();
+    let feedbackInfo = null;
+    let selectedSlot1 = null; // 書き換え2空所用（選択肢 1〜4）
+    let selectedSlot2 = null; // 書き換え2空所用（選択肢 5〜8）
+
+    function saveStore() {
+      try { localStorage.setItem(STORAGE_KEY_ROOT, JSON.stringify(store)); } catch (e) {}
+    }
+
+    function getCurrentSet() {
+      const idx = store.currentSetIndex;
+      if (!store.sets[idx]) store.sets[idx] = createEmptySetProgress(idx);
+      return store.sets[idx];
+    }
+
+    function getItemById(id) {
+      return GRAMMAR_DATA.find(item => item.id === id) || null;
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // 書き換え問題：類似誤答の自動生成フォールバック＋類似語生成ロジック
+    function autoGenerateSimilarDistractors(answer, presetList) {
+      if (Array.isArray(presetList) && presetList.length >= 3) {
+        return shuffleArray([...presetList.slice(0, 3), answer]);
+      }
+      const lower = answer.toLowerCase();
+      const candidates = new Set();
+      if (lower.endsWith("ing") && lower.length > 4) {
+        const base = answer.slice(0, -3);
+        candidates.add(base);
+        candidates.add("to " + base);
+        candidates.add(base + "ed");
+      } else if (lower.endsWith("ed") && lower.length > 3) {
+        const base = answer.slice(0, -2);
+        candidates.add(base);
+        candidates.add(base + "ing");
+        candidates.add("to " + base);
+      } else {
+        candidates.add("to " + lower);
+        candidates.add(lower + "ing");
+        candidates.add(lower + "ed");
+      }
+      candidates.delete(answer);
+      const arr = Array.from(candidates).slice(0, 3);
+      return shuffleArray([...arr, answer]);
+    }
+
+    // 誤文訂正問題：下線部（1〜4）から紛らわしい誤答（正誤判定）を自動生成するロジック
+    function buildErrorCorrectionChoices(item) {
+      // 問題文中の 1（...） 2（...） 3（...） 4（...） を抽出して紛らわしい4択を生成
+      const regex = /([1-4])[（(]([^）)]+)[）)]/g;
+      const parts = {};
+      let match;
+      while ((match = regex.exec(item.question)) !== null) {
+        parts[parseInt(match[1], 10)] = match[2].trim();
+      }
+      // 1〜4の番号と該当語句を並べた選択肢を生成（元の文中の 1〜4 の順で紛らわしく提示）
+      const options = [1, 2, 3, 4].map(num => ({
+        num: num,
+        label: parts[num] ? `${num}（${parts[num]}）` : `${num}`
+      }));
+      const correctObj = options.find(o => o.num === item.answerNum) || options[0];
+      return {
+        options: options,
+        correctLabel: correctObj.label
+      };
+    }
+
+    function buildQuestionObj(item) {
+      if (item.category === "①書き換え") {
+        const opts1 = autoGenerateSimilarDistractors(item.answer1, item.distractors1);
+        if (item.answer2) {
+          const opts2 = autoGenerateSimilarDistractors(item.answer2, item.distractors2);
+          return {
+            item: item,
+            hasTwoBlanks: true,
+            options1: opts1, // 選択肢 1〜4
+            options2: opts2, // 選択肢 5〜8
+            correctDisplay: `①(${item.answer1}) / ②(${item.answer2})`
+          };
+        } else {
+          return {
+            item: item,
+            hasTwoBlanks: false,
+            options1: opts1, // 選択肢 1〜4
+            correctDisplay: item.answer1
+          };
+        }
+      } else if (item.category === "②語法") {
+        // 語法4択は用意された選択肢をそのまま並べる
+        return {
+          item: item,
+          options: item.choices.slice(),
+          correctDisplay: item.answer
+        };
+      } else {
+        // ③誤文訂正：下線部1〜4から紛らわしい4択を自動生成
+        const built = buildErrorCorrectionChoices(item);
+        return {
+          item: item,
+          options: built.options,
+          correctNum: item.answerNum,
+          correctDisplay: built.correctLabel
+        };
+      }
+    }
+
+    function pickNextQuestion() {
+      const s = getCurrentSet();
+      if (!s.remainingIds || s.remainingIds.length === 0) {
+        s.phase = "done";
+        s.completedCount = (s.completedCount || 0) + 1;
+        currentQuestion = null;
+        saveStore();
+        return;
+      }
+      // 出題順はセット内の残り問題から順番（または未解答の先頭）で1問ずつ出題
+      const nextId = s.remainingIds[0];
+      const item = getItemById(nextId);
+      currentQuestion = buildQuestionObj(item);
+      selectedSlot1 = null;
+      selectedSlot2 = null;
+      qStartTime = Date.now();
+      s.phase = "quiz";
+      saveStore();
+    }
+
+    function syncElapsedIntoSet() {
+      const s = getCurrentSet();
+      const now = Date.now();
+      const deltaSec = Math.max(0, Math.floor((now - segmentStartTime) / 1000));
+      s.totalElapsed = (s.totalElapsed || 0) + deltaSec;
+      segmentStartTime = now;
+    }
+
+    function formatMinutesSeconds(totalSec) {
+      const sec = Math.max(0, Math.floor(totalSec));
+      return `${Math.floor(sec / 60)}分${sec % 60}秒`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeCsvField(val) {
+      const str = String(val ?? "");
+      return /[",
+]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+    }
+
+    function prepareCsv() {
+      syncElapsedIntoSet();
+      const s = getCurrentSet();
+      const jst = getJSTNow();
+      const pad = n => String(n).padStart(2, "0");
+      const timestamp = `${jst.getFullYear()}${pad(jst.getMonth() + 1)}${pad(jst.getDate())}_${pad(jst.getHours())}${pad(jst.getMinutes())}${pad(jst.getSeconds())}`;
+      const filename = `${store.userName}_第2弾_第${s.setIndex + 1}セット_${timestamp}.csv`;
+      const totalTimeStr = formatMinutesSeconds(s.totalElapsed);
+      const header = ["問題ID", "出題形式", "結果", "経過秒", "総学習時間"];
+      const rows = (s.history || []).map(h => [
+        escapeCsvField(h["問題ID"]),
+        escapeCsvField(h["出題形式"]),
+        escapeCsvField(h["結果"]),
+        escapeCsvField(h["経過秒"]),
+        escapeCsvField(totalTimeStr)
+      ].join(","));
+      const csvText = "﻿" + [header.join(","), ...rows].join("
+");
+      const utf8Bytes = new TextEncoder().encode(csvText);
+      let binary = "";
+      for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
+      return { filename, csvText, csvBase64: btoa(binary) };
+    }
+
+    function downloadCsvFallback(filename, csvText) {
+      const blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    async function uploadViaGas(filename, csvBase64) {
+      if (!GAS_WEBAPP_URL) throw new Error("GAS_WEBAPP_URL が未設定です。");
+      const resp = await fetch(GAS_WEBAPP_URL, {
+        method: "POST",
+        body: JSON.stringify({ filename: filename, csvBase64: csvBase64 })
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const result = await resp.json();
+      if (result.status !== "ok") throw new Error(result.message || "GAS側で不明なエラーが発生しました");
+      return result.fileId;
+    }
+
+    function getSetCategoryLabel(setIndex) {
+      if (setIndex < 5) return `①書き換え（No.${setIndex * 20 + 1}〜${(setIndex + 1) * 20}）`;
+      if (setIndex < 10) return `②語法（No.${(setIndex - 5) * 20 + 1}〜${(setIndex - 4) * 20}）`;
+      return `③誤文訂正（No.${(setIndex - 10) * 20 + 1}〜${(setIndex - 9) * 20}）`;
+    }
+
+    function formatQuestionDisplay(item) {
+      if (item.category === "①書き換え") {
+        const lines = item.question.split("
+");
+        const firstLine = escapeHtml(lines[0] || "");
+        let secondLine = escapeHtml(lines.slice(1).join(" "));
+        let blankCount = 0;
+        secondLine = secondLine.replace(/\(\s*\)/g, () => {
+          blankCount++;
+          if (item.answer2) {
+            return blankCount === 1
+              ? `<span class="blank-tag">( ① 1〜4 )</span>`
+              : `<span class="blank-tag">( ② 5〜8 )</span>`;
+          }
+          return `<span class="blank-tag">( 1〜4 )</span>`;
+        });
+        return `<div class="orig-line">${firstLine}</div><div>${secondLine}</div>`;
+      }
+      return `<div>${escapeHtml(item.question).replace(/
+/g, "<br>")}</div>`;
+    }
+
+    function recordAnswer(isCorrect, userAnswerLabel) {
+      const s = getCurrentSet();
+      const item = currentQuestion.item;
+      const elapsedSec = Math.max(0, Math.round((Date.now() - qStartTime) / 1000));
+
+      // 1問ずつ順に進む（不正解でも次の問題へ進むか、1周20題で進行）
+      s.remainingIds = s.remainingIds.filter(id => id !== item.id);
+      if (isCorrect && !s.completedIds.includes(item.id)) {
+        s.completedIds.push(item.id);
+      }
+
+      s.history.push({
+        "問題ID": `${item.category}_No.${item.origNo}`,
+        "出題形式": item.category,
+        "結果": isCorrect ? "正解" : "不正解",
+        "経過秒": elapsedSec
+      });
+
+      syncElapsedIntoSet();
+      saveStore();
+
+      feedbackInfo = {
+        isCorrect: isCorrect,
+        userAnswer: userAnswerLabel,
+        correctDisplay: currentQuestion.correctDisplay,
+        explanation: item.explanation
+      };
+      render();
+    }
+
+    function render() {
+      const appEl = document.getElementById("app");
+      const access = checkAccessAllowed();
+      if (!access.ok) {
+        appEl.innerHTML = `<div class="alert-error">${access.message}</div>`;
+        return;
+      }
+
+      const s = getCurrentSet();
+      const answeredInSet = SET_SIZE - s.remainingIds.length;
+
+      let setOptionsHtml = "";
+      for (let i = 0; i < TOTAL_SETS; i++) {
+        const stObj = store.sets[i];
+        const doneCount = stObj ? (SET_SIZE - stObj.remainingIds.length) : 0;
+        const mark = (stObj && stObj.completedCount > 0 && stObj.remainingIds.length === 0)
+          ? "【完了済】" : (doneCount > 0 ? `【${doneCount}/${SET_SIZE}問済】` : "");
+        setOptionsHtml += `<option value="${i}" ${i === store.currentSetIndex ? "selected" : ""}>第${i + 1}セット：${getSetCategoryLabel(i)} ${mark}</option>`;
+      }
+
+      let html = `
+        <div class="status-bar">
+          <div>
+            <span class="set-badge">第${s.setIndex + 1} / ${TOTAL_SETS}セット</span>
+            <span class="cat-badge">${getSetCategoryLabel(s.setIndex)}</span>
+            <span style="margin-left:6px;">進捗: <strong>${answeredInSet} / ${SET_SIZE}問</strong>（正解: ${s.completedIds.length}問）</span>
+          </div>
+          <button class="btn-secondary btn-small" id="btnResetSet">このセットを最初から</button>
+        </div>
+        <label for="setSelect">セットを選択（①書き換え → ②語法 → ③誤文訂正／各20題）</label>
+        <select id="setSelect">${setOptionsHtml}</select>
+      `;
+
+      if (feedbackInfo) {
+        const cls = feedbackInfo.isCorrect ? "alert-success" : "alert-error";
+        const msg = feedbackInfo.isCorrect
+          ? `⭕ 正解！ （正解：${escapeHtml(feedbackInfo.correctDisplay)}）`
+          : `❌ 不正解… あなたの解答：${escapeHtml(feedbackInfo.userAnswer)} ／ 正解：${escapeHtml(feedbackInfo.correctDisplay)}`;
+        html += `
+          <h2>解答結果</h2>
+          <div class="${cls}">${msg}</div>
+          <div class="exp-box"><strong>【解説】</strong>
+${escapeHtml(feedbackInfo.explanation)}</div>
+          <button class="btn-primary" id="btnNextQuestion">次の問題へ進む</button>
+        `;
+        appEl.innerHTML = html;
+        bindHeaderEvents();
+        document.getElementById("btnNextQuestion").addEventListener("click", () => {
+          feedbackInfo = null;
+          pickNextQuestion();
+          render();
+        });
+        return;
+      }
+
+      if (s.phase === "start") {
+        const resumeLabel = answeredInSet > 0
+          ? `続きから再開（残り${s.remainingIds.length}問）`
+          : `第${s.setIndex + 1}セット（20題）を開始`;
+        html += `
+          <h2>${getSetCategoryLabel(s.setIndex)}</h2>
+          <div class="alert-info">
+            1問ずつ解答します（全20題）。<br>
+            ${s.setIndex < 5 ? "※書き換え後半（第3〜5セット）は空所が2つあり、前半の空所は選択肢1〜4、後半の空所は選択肢5〜8からそれぞれ1つずつ選びます。" : ""}
+            ${s.setIndex >= 5 && s.setIndex < 10 ? "※語法４択は用意された4つの選択肢から正しいものを1つ選びます。" : ""}
+            ${s.setIndex >= 10 ? "※誤文訂正は下線部1〜4の中から文法的に誤りがある箇所を1つ選びます。" : ""}
+          </div>
+          <button class="btn-primary" id="btnStartQuiz">${resumeLabel}</button>
+        `;
+      } else if (s.phase === "quiz" && currentQuestion) {
+        const item = currentQuestion.item;
+        html += `
+          <div class="sub-info">第${answeredInSet + 1}問 / 全${SET_SIZE}問（${item.category} No.${item.origNo}）</div>
+          <div class="question-box">${formatQuestionDisplay(item)}</div>
+        `;
+
+        if (item.category === "①書き換え" && currentQuestion.hasTwoBlanks) {
+          // 空所2つ：最初の( )は1〜4、次の( )は5〜8
+          html += `
+            <div class="slot-section">
+              <div class="slot-title">最初の（　　　）に入る語を選択（1〜4）</div>
+              ${currentQuestion.options1.map((opt, idx) => `
+                <button class="btn-choice ${selectedSlot1 === idx ? "selected" : ""}" data-slot="1" data-idx="${idx}">
+                  <span class="choice-num">${idx + 1}</span>
+                  <span>${escapeHtml(opt)}</span>
+                </button>
+              `).join("")}
+            </div>
+            <div class="slot-section">
+              <div class="slot-title">次の（　　　）に入る語を選択（5〜8）</div>
+              ${currentQuestion.options2.map((opt, idx) => `
+                <button class="btn-choice ${selectedSlot2 === idx ? "selected" : ""}" data-slot="2" data-idx="${idx}">
+                  <span class="choice-num">${idx + 5}</span>
+                  <span>${escapeHtml(opt)}</span>
+                </button>
+              `).join("")}
+            </div>
+            <button class="btn-primary" id="btnSubmitTwoBlanks" ${(selectedSlot1 === null || selectedSlot2 === null) ? "disabled" : ""}>
+              この2つの組み合わせで解答する
+            </button>
+          `;
+        } else if (item.category === "①書き換え") {
+          // 空所1つ：1〜4
+          html += `
+            <p class="choice-header">（　　　）に入る最も適切なものを1〜4から選んでください</p>
+            <div>
+              ${currentQuestion.options1.map((opt, idx) => `
+                <button class="btn-choice" data-single-idx="${idx}">
+                  <span class="choice-num">${idx + 1}</span>
+                  <span>${escapeHtml(opt)}</span>
+                </button>
+              `).join("")}
+            </div>
+          `;
+        } else if (item.category === "②語法") {
+          // 語法4択：用意された選択肢1〜4
+          html += `
+            <p class="choice-header">空所に入る最も適切なものを1〜4から選んでください</p>
+            <div>
+              ${currentQuestion.options.map((opt, idx) => `
+                <button class="btn-choice" data-single-idx="${idx}">
+                  <span class="choice-num">${idx + 1}</span>
+                  <span>${escapeHtml(opt)}</span>
+                </button>
+              `).join("")}
+            </div>
+          `;
+        } else {
+          // ③誤文訂正：1〜4から誤り箇所を選択
+          html += `
+            <p class="choice-header">文中の下線部 1〜4 のうち、誤りがあるものを1つ選んでください</p>
+            <div>
+              ${currentQuestion.options.map((optObj, idx) => `
+                <button class="btn-choice" data-error-idx="${idx}">
+                  <span class="choice-num">${optObj.num}</span>
+                  <span>${escapeHtml(optObj.label)}</span>
+                </button>
+              `).join("")}
+            </div>
+          `;
+        }
+      } else if (s.phase === "done") {
+        syncElapsedIntoSet();
+        saveStore();
+        const nextSetBtn = s.setIndex + 1 < TOTAL_SETS
+          ? `<button class="btn-primary" id="btnNextSet" style="margin-top:10px;">次の第${s.setIndex + 2}セットへ進む ➡</button>`
+          : "";
+        html += `
+          <div class="alert-success">第${s.setIndex + 1}セット（20題）完了！お疲れさまでした🎉</div>
+          <div class="alert-info">
+            <div>正解数：<strong>${s.completedIds.length} / ${SET_SIZE}問</strong></div>
+            <div>今回の累積学習時間：<strong>${formatMinutesSeconds(s.totalElapsed)}</strong></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn-secondary" id="btnRetrySet">もう一回（このセット）</button>
+            <button class="btn-primary" id="btnFinishAndSave">記録を保存する</button>
+          </div>
+          ${nextSetBtn}
+        `;
+      } else if (s.phase === "finished") {
+        html += `
+          <h2>学習履歴の保存</h2>
+          <label for="userNameInput">氏名を入力してください</label>
+          <input type="text" id="userNameInput" value="${escapeHtml(store.userName)}" placeholder="例：山田太郎" />
+          <div id="saveActionArea" style="margin-top: 14px;"></div>
+          <div style="margin-top: 10px;"><button class="btn-secondary" id="btnBackToDone">完了画面に戻る</button></div>
+        `;
+      }
+
+      appEl.innerHTML = html;
+      bindHeaderEvents();
+      bindPhaseEvents();
+    }
+
+    function bindHeaderEvents() {
+      const setSelect = document.getElementById("setSelect");
+      if (setSelect) {
+        setSelect.addEventListener("change", (e) => {
+          syncElapsedIntoSet();
+          const nextIdx = parseInt(e.target.value, 10);
+          store.currentSetIndex = nextIdx;
+          if (!store.sets[nextIdx]) store.sets[nextIdx] = createEmptySetProgress(nextIdx);
+          currentQuestion = null;
+          feedbackInfo = null;
+          segmentStartTime = Date.now();
+          saveStore();
+          render();
+        });
+      }
+      const btnResetSet = document.getElementById("btnResetSet");
+      if (btnResetSet) {
+        btnResetSet.addEventListener("click", () => {
+          const idx = store.currentSetIndex;
+          store.sets[idx] = createEmptySetProgress(idx);
+          currentQuestion = null;
+          feedbackInfo = null;
+          segmentStartTime = Date.now();
+          saveStore();
+          render();
+        });
+      }
+    }
+
+    function bindPhaseEvents() {
+      const s = getCurrentSet();
+
+      const btnStartQuiz = document.getElementById("btnStartQuiz");
+      if (btnStartQuiz) {
+        btnStartQuiz.addEventListener("click", () => {
+          segmentStartTime = Date.now();
+          pickNextQuestion();
+          render();
+        });
+      }
+
+      // 書き換え2空所用（1〜4 と 5〜8 の選択）
+      document.querySelectorAll(".btn-choice[data-slot]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const slot = btn.getAttribute("data-slot");
+          const idx = parseInt(btn.getAttribute("data-idx"), 10);
+          if (slot === "1") selectedSlot1 = idx;
+          if (slot === "2") selectedSlot2 = idx;
+          render();
+        });
+      });
+
+      const btnSubmitTwoBlanks = document.getElementById("btnSubmitTwoBlanks");
+      if (btnSubmitTwoBlanks) {
+        btnSubmitTwoBlanks.addEventListener("click", () => {
+          if (selectedSlot1 === null || selectedSlot2 === null || !currentQuestion) return;
+          const ans1 = currentQuestion.options1[selectedSlot1];
+          const ans2 = currentQuestion.options2[selectedSlot2];
+          const isCorrect = (ans1 === currentQuestion.item.answer1 && ans2 === currentQuestion.item.answer2);
+          recordAnswer(isCorrect, `①(${ans1}) / ②(${ans2})`);
+        });
+      }
+
+      // 書き換え1空所 & 語法4択
+      document.querySelectorAll(".btn-choice[data-single-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (!currentQuestion) return;
+          const idx = parseInt(btn.getAttribute("data-single-idx"), 10);
+          const item = currentQuestion.item;
+          if (item.category === "①書き換え") {
+            const selected = currentQuestion.options1[idx];
+            recordAnswer(selected === item.answer1, selected);
+          } else {
+            const selected = currentQuestion.options[idx];
+            recordAnswer(selected === item.answer, selected);
+          }
+        });
+      });
+
+      // 誤文訂正
+      document.querySelectorAll(".btn-choice[data-error-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (!currentQuestion) return;
+          const idx = parseInt(btn.getAttribute("data-error-idx"), 10);
+          const chosenObj = currentQuestion.options[idx];
+          const isCorrect = (chosenObj.num === currentQuestion.correctNum);
+          recordAnswer(isCorrect, chosenObj.label);
+        });
+      });
+
+      const btnRetrySet = document.getElementById("btnRetrySet");
+      if (btnRetrySet) {
+        btnRetrySet.addEventListener("click", () => {
+          const idx = store.currentSetIndex;
+          const prevCompletedCount = s.completedCount || 0;
+          const fresh = createEmptySetProgress(idx);
+          fresh.completedCount = prevCompletedCount;
+          store.sets[idx] = fresh;
+          currentQuestion = null;
+          segmentStartTime = Date.now();
+          saveStore();
+          render();
+        });
+      }
+
+      const btnNextSet = document.getElementById("btnNextSet");
+      if (btnNextSet) {
+        btnNextSet.addEventListener("click", () => {
+          const nextIdx = store.currentSetIndex + 1;
+          if (nextIdx < TOTAL_SETS) {
+            store.currentSetIndex = nextIdx;
+            if (!store.sets[nextIdx]) store.sets[nextIdx] = createEmptySetProgress(nextIdx);
+            currentQuestion = null;
+            feedbackInfo = null;
+            segmentStartTime = Date.now();
+            saveStore();
+            render();
+          }
+        });
+      }
+
+      const btnFinishAndSave = document.getElementById("btnFinishAndSave");
+      if (btnFinishAndSave) {
+        btnFinishAndSave.addEventListener("click", () => {
+          syncElapsedIntoSet();
+          s.phase = "finished";
+          saveStore();
+          render();
+        });
+      }
+
+      const userNameInput = document.getElementById("userNameInput");
+      const saveActionArea = document.getElementById("saveActionArea");
+      if (userNameInput && saveActionArea) {
+        const updateSaveButtons = () => {
+          store.userName = userNameInput.value.trim();
+          saveStore();
+          if (!store.userName) {
+            saveActionArea.innerHTML = `<div class="sub-info">氏名を入力すると保存ボタンが表示されます。</div>`;
+            return;
+          }
+          saveActionArea.innerHTML = `<button class="btn-primary" id="btnUploadGas">☁️ 学習記録を送信（Googleドライブへ保存）</button><div id="saveMessageArea" style="margin-top: 10px;"></div>`;
+          document.getElementById("btnUploadGas").addEventListener("click", async () => {
+            const msgArea = document.getElementById("saveMessageArea");
+            const { filename, csvText, csvBase64 } = prepareCsv();
+            msgArea.innerHTML = `<div class="alert-info">Googleドライブへ保存中...</div>`;
+            try {
+              await uploadViaGas(filename, csvBase64);
+              msgArea.innerHTML = `<div class="alert-success">Googleドライブに保存しました！（${escapeHtml(filename)}）</div>`;
+            } catch (err) {
+              msgArea.innerHTML = `<div class="alert-error">ドライブへの保存に失敗しました。下のボタンからCSVをダウンロードしてください。<br>詳細: ${escapeHtml(err.message)}</div><button class="btn-secondary" id="btnDownloadFallback" style="margin-top: 8px;">📥 予備：端末にCSVをダウンロード</button>`;
+              const dlBtn = document.getElementById("btnDownloadFallback");
+              if (dlBtn) dlBtn.addEventListener("click", () => downloadCsvFallback(filename, csvText));
+            }
+          });
+        };
+        userNameInput.addEventListener("input", updateSaveButtons);
+        updateSaveButtons();
+      }
+
+      const btnBackToDone = document.getElementById("btnBackToDone");
+      if (btnBackToDone) {
+        btnBackToDone.addEventListener("click", () => {
+          s.phase = "done";
+          saveStore();
+          render();
+        });
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
