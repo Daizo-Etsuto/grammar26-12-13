@@ -342,7 +342,8 @@
     function escapeCsvField(val) {
       const str = String(val ?? "");
       return /[",
-]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+
+]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
     }
 
     function prepareCsv() {
