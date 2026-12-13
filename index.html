@@ -240,14 +240,12 @@
 
     // 誤文訂正問題：下線部（1〜4）から紛らわしい誤答（正誤判定）を自動生成するロジック
     function buildErrorCorrectionChoices(item) {
-      // 問題文中の 1（...） 2（...） 3（...） 4（...） を抽出して紛らわしい4択を生成
       const regex = /([1-4])[（(]([^）)]+)[）)]/g;
       const parts = {};
       let match;
       while ((match = regex.exec(item.question)) !== null) {
         parts[parseInt(match[1], 10)] = match[2].trim();
       }
-      // 1〜4の番号と該当語句を並べた選択肢を生成（元の文中の 1〜4 の順で紛らわしく提示）
       const options = [1, 2, 3, 4].map(num => ({
         num: num,
         label: parts[num] ? `${num}（${parts[num]}）` : `${num}`
@@ -267,27 +265,25 @@
           return {
             item: item,
             hasTwoBlanks: true,
-            options1: opts1, // 選択肢 1〜4
-            options2: opts2, // 選択肢 5〜8
+            options1: opts1,
+            options2: opts2,
             correctDisplay: `①(${item.answer1}) / ②(${item.answer2})`
           };
         } else {
           return {
             item: item,
             hasTwoBlanks: false,
-            options1: opts1, // 選択肢 1〜4
+            options1: opts1,
             correctDisplay: item.answer1
           };
         }
       } else if (item.category === "②語法") {
-        // 語法4択は用意された選択肢をそのまま並べる
         return {
           item: item,
           options: item.choices.slice(),
           correctDisplay: item.answer
         };
       } else {
-        // ③誤文訂正：下線部1〜4から紛らわしい4択を自動生成
         const built = buildErrorCorrectionChoices(item);
         return {
           item: item,
@@ -307,7 +303,6 @@
         saveStore();
         return;
       }
-      // 出題順はセット内の残り問題から順番（または未解答の先頭）で1問ずつ出題
       const nextId = s.remainingIds[0];
       const item = getItemById(nextId);
       currentQuestion = buildQuestionObj(item);
@@ -341,9 +336,7 @@
 
     function escapeCsvField(val) {
       const str = String(val ?? "");
-      return /[",
-
-]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+      return /[",\r\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
     }
 
     function prepareCsv() {
@@ -362,8 +355,7 @@
         escapeCsvField(h["経過秒"]),
         escapeCsvField(totalTimeStr)
       ].join(","));
-      const csvText = "﻿" + [header.join(","), ...rows].join("
-");
+      const csvText = "\uFEFF" + [header.join(","), ...rows].join("\n");
       const utf8Bytes = new TextEncoder().encode(csvText);
       let binary = "";
       for (let i = 0; i < utf8Bytes.length; i++) binary += String.fromCharCode(utf8Bytes[i]);
@@ -399,8 +391,7 @@
 
     function formatQuestionDisplay(item) {
       if (item.category === "①書き換え") {
-        const lines = item.question.split("
-");
+        const lines = item.question.split("\n");
         const firstLine = escapeHtml(lines[0] || "");
         let secondLine = escapeHtml(lines.slice(1).join(" "));
         let blankCount = 0;
@@ -415,8 +406,7 @@
         });
         return `<div class="orig-line">${firstLine}</div><div>${secondLine}</div>`;
       }
-      return `<div>${escapeHtml(item.question).replace(/
-/g, "<br>")}</div>`;
+      return `<div>${escapeHtml(item.question).replace(/\n/g, "<br>")}</div>`;
     }
 
     function recordAnswer(isCorrect, userAnswerLabel) {
@@ -424,7 +414,6 @@
       const item = currentQuestion.item;
       const elapsedSec = Math.max(0, Math.round((Date.now() - qStartTime) / 1000));
 
-      // 1問ずつ順に進む（不正解でも次の問題へ進むか、1周20題で進行）
       s.remainingIds = s.remainingIds.filter(id => id !== item.id);
       if (isCorrect && !s.completedIds.includes(item.id)) {
         s.completedIds.push(item.id);
@@ -490,8 +479,7 @@
         html += `
           <h2>解答結果</h2>
           <div class="${cls}">${msg}</div>
-          <div class="exp-box"><strong>【解説】</strong>
-${escapeHtml(feedbackInfo.explanation)}</div>
+          <div class="exp-box"><strong>【解説】</strong>\n${escapeHtml(feedbackInfo.explanation)}</div>
           <button class="btn-primary" id="btnNextQuestion">次の問題へ進む</button>
         `;
         appEl.innerHTML = html;
@@ -526,7 +514,6 @@ ${escapeHtml(feedbackInfo.explanation)}</div>
         `;
 
         if (item.category === "①書き換え" && currentQuestion.hasTwoBlanks) {
-          // 空所2つ：最初の( )は1〜4、次の( )は5〜8
           html += `
             <div class="slot-section">
               <div class="slot-title">最初の（　　　）に入る語を選択（1〜4）</div>
@@ -551,7 +538,6 @@ ${escapeHtml(feedbackInfo.explanation)}</div>
             </button>
           `;
         } else if (item.category === "①書き換え") {
-          // 空所1つ：1〜4
           html += `
             <p class="choice-header">（　　　）に入る最も適切なものを1〜4から選んでください</p>
             <div>
@@ -564,7 +550,6 @@ ${escapeHtml(feedbackInfo.explanation)}</div>
             </div>
           `;
         } else if (item.category === "②語法") {
-          // 語法4択：用意された選択肢1〜4
           html += `
             <p class="choice-header">空所に入る最も適切なものを1〜4から選んでください</p>
             <div>
@@ -577,7 +562,6 @@ ${escapeHtml(feedbackInfo.explanation)}</div>
             </div>
           `;
         } else {
-          // ③誤文訂正：1〜4から誤り箇所を選択
           html += `
             <p class="choice-header">文中の下線部 1〜4 のうち、誤りがあるものを1つ選んでください</p>
             <div>
@@ -664,7 +648,6 @@ ${escapeHtml(feedbackInfo.explanation)}</div>
         });
       }
 
-      // 書き換え2空所用（1〜4 と 5〜8 の選択）
       document.querySelectorAll(".btn-choice[data-slot]").forEach(btn => {
         btn.addEventListener("click", () => {
           const slot = btn.getAttribute("data-slot");
@@ -686,7 +669,6 @@ ${escapeHtml(feedbackInfo.explanation)}</div>
         });
       }
 
-      // 書き換え1空所 & 語法4択
       document.querySelectorAll(".btn-choice[data-single-idx]").forEach(btn => {
         btn.addEventListener("click", () => {
           if (!currentQuestion) return;
@@ -702,7 +684,6 @@ ${escapeHtml(feedbackInfo.explanation)}</div>
         });
       });
 
-      // 誤文訂正
       document.querySelectorAll(".btn-choice[data-error-idx]").forEach(btn => {
         btn.addEventListener("click", () => {
           if (!currentQuestion) return;
